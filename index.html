@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSP – príprava na ústnu skúšku</title>
+<meta name="description" content="Interaktívna príprava na ústnu skúšku z predmetu MSP (meranie kvality a riadenie softvérových projektov).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='15' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('msp-theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn only-mobile" id="menuBtn" aria-label="Zoznam otázok">☰</button>
+  <a href="#/" class="brand"><span class="logo">M</span><span>MSP <small>ústna skúška</small></span></a>
+  <nav class="mainnav">
+    <a href="#/" data-nav="home">Prehľad</a>
+    <a href="#/skuska" data-nav="skuska">Skúška nanečisto</a>
+    <a href="#/karticky" data-nav="karticky">Kartičky</a>
+    <a href="#/kviz" data-nav="kviz">Kvíz</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="progress-mini" title="Koľko otázok vieš"><div class="bar"><span id="progBar"></span></div><span id="progTxt">0/0</span></div>
+    <button class="icon-btn" id="themeBtn" aria-label="Prepnúť tmavý režim">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="search"><input id="search" type="search" placeholder="Hľadaj otázku…" autocomplete="off"></div>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">Všetky</button>
+      <button data-f="todo">Neviem</button>
+      <button data-f="rep">Opakovať</button>
+      <button data-f="ok">Viem</button>
+    </div>
+    <div id="qlist" class="qlist"></div>
+  </aside>
+  <main id="app" class="main" tabindex="-1"></main>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<script src="js/categories.js"></script>
+<script src="js/data-metriky.js"></script>
+<script src="js/data-odhad.js"></script>
+<script src="js/data-modely.js"></script>
+<script src="js/data-agilne.js"></script>
+<script src="js/data-manazment.js"></script>
+<script src="js/data-testovanie.js"></script>
+<script src="js/data-zrelost.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
