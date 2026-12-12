@@ -3,7 +3,7 @@
 Statická interaktívna stránka so 70 otázkami na ústnu skúšku z MSP.
 Bez build kroku, bez závislostí – čisté HTML, CSS a JavaScript.
 
-Ku každej otázke: stručná odpoveď v odrážkach (so stopkami na 60 s), interaktívna ukážka
+Ku každej otázke: náčrt (obrázok na zapamätanie), stručná odpoveď v odrážkach (so stopkami na 60 s), interaktívna ukážka
 (kalkulačky CC, FPA, COCOMO, diagramy modelov, triediace hry…), mini-kvíz a doplňujúca otázka.
 Režimy: **Skúška nanečisto** (3 náhodné otázky, stopky, bodovanie /10), **Kartičky**, **Kvíz**.
 Pokrok („viem / opakovať / neviem“) sa ukladá v prehliadači (localStorage).
@@ -47,6 +47,8 @@ index.html          kostra stránky
 css/style.css       vzhľad (svetlý/tmavý režim, mobil)
 js/categories.js    kategórie otázok
 js/odpovede.js      stručné odpovede v odrážkach (všetkých 70)
+js/nacrty.js        náčrty k otázkam (dáta)
+js/nacrt.js         kreslenie náčrtov
 js/data-*.js        otázky, ukážky, kvízy (po témach)
 js/widgets.js       interaktívne ukážky
 js/app.js           navigácia, režimy, ukladanie pokroku

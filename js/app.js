@@ -23,6 +23,11 @@
       return '<li>' + g.t + (g.sub.length ? '<ul>' + g.sub.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</li>';
     }).join('') + '</ul>';
   }
+  function sketchHtml(q, color) {
+    var sk = window.NACRTY && window.NACRTY[q.id];
+    if (!sk || !window.renderNacrt) return '';
+    return '<div class="sketch" style="--sk:' + color + '">' + window.renderNacrt(sk) + '</div>';
+  }
   var catById = {};
   CATS.forEach(function (c) { catById[c.id] = c; });
 
@@ -128,7 +133,7 @@
     var ok = 0, rep = 0, todo = 0;
     Q.forEach(function (q) { if (status[q.id] === 'ok') ok++; else if (status[q.id] === 'rep') rep++; else if (status[q.id] === 'todo') todo++; });
     var html = '<section class="hero"><h1>MSP – príprava na ústnu skúšku</h1>' +
-      '<p>' + Q.length + ' otázok, ku každej: stručná odpoveď v bodoch, interaktívna ukážka, mini-kvíz a doplňujúca otázka.</p></section>' +
+      '<p>' + Q.length + ' otázok, ku každej: náčrt, stručná odpoveď v bodoch, interaktívna ukážka, mini-kvíz a doplňujúca otázka.</p></section>' +
       '<div class="stats"><div class="stat"><b>' + Q.length + '</b><span>otázok spolu</span></div>' +
       '<div class="stat ok"><b>' + ok + '</b><span>viem</span></div>' +
       '<div class="stat rep"><b>' + rep + '</b><span>treba zopakovať</span></div>' +
@@ -170,6 +175,8 @@
       '<span class="badge">Otázka ' + q.n + ' / ' + Q.length + '</span>' + (q.src ? '<span class="badge">' + esc(q.src) + '</span>' : '') + '</div>' +
       '<h1>' + esc(q.q) + '</h1></div>';
 
+    var sk = sketchHtml(q, c.color);
+    if (sk) html += '<div class="card"><div class="sec-title">Náčrt</div>' + sk + '</div>';
     html += '<div class="card"><div class="sec-title">Odpoveď v bodoch</div>' +
       '<div class="timer" style="margin-bottom:14px"><button class="btn sm" id="tStart">▶ Skry body a hovor (60 s)</button><div class="tbar"><span id="tBar"></span></div><span class="tnum" id="tNum">60</span></div>' +
       '<div id="pts">' + ptsHtml(q) + '</div></div>';
@@ -314,7 +321,7 @@
       var html2 = head + '<div class="card"><div class="exam-q">' + esc(q.q) + '</div><div class="sec-title">Čo si spomenul? Odškrtni.</div><ul class="check-list">';
       q.outline.forEach(function (o, i) { html2 += '<li><label><input type="checkbox" data-i="' + i + '"><span>' + o + '</span></label></li>'; });
       html2 += '</ul><div class="row" style="margin-top:12px"><b id="sc">0 / 10 b.</b><button class="btn primary" id="nx">' + (exam.i + 1 < exam.qs.length ? 'Ďalšia otázka →' : 'Zobraz výsledok') + '</button></div>' +
-        '<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Ukáž odpoveď v bodoch</summary><div style="margin-top:10px">' + ptsHtml(q) + '</div></details></div>';
+        '<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Ukáž náčrt a body</summary><div style="margin-top:10px">' + sketchHtml(q, catById[q.cat].color) + '<div style="margin-top:14px">' + ptsHtml(q) + '</div></div></details></div>';
       app.innerHTML = html2;
       var boxes = app.querySelectorAll('.check-list input');
       function score() { var n = 0; boxes.forEach(function (b) { if (b.checked) n++; }); return Math.round(n / boxes.length * 10); }
