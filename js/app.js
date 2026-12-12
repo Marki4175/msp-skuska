@@ -5,6 +5,24 @@
   var CATS = window.CATEGORIES;
   var byId = {};
   Q.forEach(function (q) { byId[q.id] = q; });
+  // stručné odpovede (js/odpovede.js): "- " = podbod
+  var ANS = window.ODPOVEDE || {};
+  Q.forEach(function (q) {
+    var pts = ANS[q.id] || q.outline || [];
+    q.pts = pts;
+    var groups = [];
+    pts.forEach(function (p) {
+      if (p.slice(0, 2) === '- ' && groups.length) groups[groups.length - 1].sub.push(p.slice(2));
+      else groups.push({ t: p, sub: [] });
+    });
+    q.groups = groups;
+    q.outline = groups.map(function (g) { return g.t + (g.sub.length ? ' <span class="sub-inline">' + g.sub.join(' · ') + '</span>' : ''); });
+  });
+  function ptsHtml(q, cls) {
+    return '<ul class="pts' + (cls ? ' ' + cls : '') + '">' + q.groups.map(function (g) {
+      return '<li>' + g.t + (g.sub.length ? '<ul>' + g.sub.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
   var catById = {};
   CATS.forEach(function (c) { catById[c.id] = c; });
 
@@ -48,7 +66,6 @@
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function stripTags(s) { return String(s).replace(/<[^>]+>/g, ''); }
-  function words(q) { return (q.speech || []).map(stripTags).join(' ').split(/\s+/).filter(Boolean).length; }
   function stCls(id) { return status[id] || ''; }
   window.MSP = { byId: byId, link: function (id) { var q = byId[id]; return q ? '<a href="#/q/' + id + '">' + esc(q.q) + '</a>' : id; } };
 
@@ -64,7 +81,7 @@
     if (filter === 'rep' && status[q.id] !== 'rep') return false;
     if (filter === 'todo' && (status[q.id] === 'ok' || status[q.id] === 'rep')) return false;
     if (search) {
-      var s = (q.q + ' ' + stripTags(q.lead || '') + ' ' + (q.tags || '')).toLowerCase();
+      var s = (q.q + ' ' + stripTags(q.pts.join(' ')) + ' ' + (q.tags || '')).toLowerCase();
       if (norm(s).indexOf(norm(search)) < 0) return false;
     }
     return true;
@@ -111,7 +128,7 @@
     var ok = 0, rep = 0, todo = 0;
     Q.forEach(function (q) { if (status[q.id] === 'ok') ok++; else if (status[q.id] === 'rep') rep++; else if (status[q.id] === 'todo') todo++; });
     var html = '<section class="hero"><h1>MSP – príprava na ústnu skúšku</h1>' +
-      '<p>' + Q.length + ' otázok, ku každej: jadro v jednej vete, osnova na odkrývanie, odpoveď na ~1 minútu, interaktívna ukážka, mini-kvíz a doplňujúca otázka, ktorú môže skúšajúci položiť.</p></section>' +
+      '<p>' + Q.length + ' otázok, ku každej: stručná odpoveď v bodoch, interaktívna ukážka, mini-kvíz a doplňujúca otázka.</p></section>' +
       '<div class="stats"><div class="stat"><b>' + Q.length + '</b><span>otázok spolu</span></div>' +
       '<div class="stat ok"><b>' + ok + '</b><span>viem</span></div>' +
       '<div class="stat rep"><b>' + rep + '</b><span>treba zopakovať</span></div>' +
@@ -119,11 +136,11 @@
       '<div class="modes">' +
       '<a class="mode" href="#/q/' + ORDER[0].id + '"><h3>Učiť sa po otázkach</h3><p>Začni prvou otázkou a choď šípkami ← → ďalej. Pri každej si sám ohodnoť, či ju vieš.</p></a>' +
       '<a class="mode" href="#/skuska"><h3>Skúška nanečisto</h3><p>Tri náhodné otázky ako na skúške, minúta na rozprávanie nahlas a potom si odškrtneš, čo si povedal (max. 10 b. za otázku).</p></a>' +
-      '<a class="mode" href="#/karticky"><h3>Kartičky a kvíz</h3><p>Rýchle opakovanie: otázka → osnova. Alebo kvíz s výberom odpovede zo všetkých tém.</p></a>' +
+      '<a class="mode" href="#/karticky"><h3>Kartičky a kvíz</h3><p>Rýchle opakovanie: otázka → body. Alebo kvíz s výberom odpovede zo všetkých tém.</p></a>' +
       '</div>' +
       '<div class="card"><div class="sec-title">Ako sa to učiť, aby si vedel rozprávať minútu</div><ul class="tips">' +
-      '<li><b>Najprv si skús spomenúť</b> – osnova je rozmazaná, odkrývaj ju bod po bode až keď si sám skúsil povedať, čo nasleduje.</li>' +
-      '<li><b>Hovor nahlas</b> – pri každej otázke je stopky na 60 s. Rozprávaj podľa osnovy, nie naspamäť.</li>' +
+      '<li><b>Body sú kostra</b> – nauč sa kľúčové slová, zvyšok porozprávaj vlastnými slovami.</li>' +
+      '<li><b>Hovor nahlas</b> – tlačidlo pri bodoch ich skryje a spustí 60 s stopky.</li>' +
       '<li><b>Štruktúra odpovede:</b> definícia → ako to funguje → príklad / čísla → výhody, nevýhody alebo kedy sa to používa.</li>' +
       '<li><b>Prepájaj témy</b> – skúšajúceho poteší, keď spomenieš súvislosť (napr. FPA → LOC → COCOMO, alebo V-model → úrovne testovania).</li>' +
       '<li><b>Interaktívne ukážky</b> si naozaj vyskúšaj (výpočet CC, FPA, COCOMO) – pri ústnej často padne „a ako by si to vypočítal?“.</li>' +
@@ -148,23 +165,16 @@
     var c = catById[q.cat];
     var idx = ORDER.indexOf(q);
     var prev = ORDER[idx - 1], next = ORDER[idx + 1];
-    var w = words(q);
     var html = '';
     html += '<div class="q-head"><div class="meta"><span class="badge catchip" style="background:' + c.color + '">' + esc(c.name) + '</span>' +
       '<span class="badge">Otázka ' + q.n + ' / ' + Q.length + '</span>' + (q.src ? '<span class="badge">' + esc(q.src) + '</span>' : '') + '</div>' +
       '<h1>' + esc(q.q) + '</h1></div>';
-    html += '<div class="lead">' + q.lead + '</div>';
-    if (q.analogy) html += '<div class="analogy"><div class="ic">💡</div><p><b>Predstav si to takto:</b> ' + q.analogy + '</p></div>';
 
-    html += '<div class="card"><div class="sec-title">Osnova odpovede <span class="badge">najprv si skús spomenúť</span></div><ol class="outline" id="outline">';
-    q.outline.forEach(function (o) { html += '<li class="hid">' + o + '</li>'; });
-    html += '</ol><div class="row"><button class="btn primary sm" id="revNext">Odkry ďalší bod</button><button class="btn sm" id="revAll">Odkry všetko</button><button class="btn sm" id="hideAll">Skry znova</button></div></div>';
+    html += '<div class="card"><div class="sec-title">Odpoveď v bodoch</div>' +
+      '<div class="timer" style="margin-bottom:14px"><button class="btn sm" id="tStart">▶ Skry body a hovor (60 s)</button><div class="tbar"><span id="tBar"></span></div><span class="tnum" id="tNum">60</span></div>' +
+      '<div id="pts">' + ptsHtml(q) + '</div></div>';
 
     if (q.widget) html += '<div class="card"><div class="sec-title">Vyskúšaj si to</div><div class="widget" id="widget"></div></div>';
-
-    html += '<div class="card"><div class="sec-title">Odpoveď na ~1 minútu <span class="badge">' + w + ' slov ≈ ' + Math.round(w / 130 * 60) + ' s</span></div>' +
-      '<div class="timer" style="margin-bottom:14px"><button class="btn sm" id="tStart">▶ Precvič nahlas (60 s)</button><div class="tbar"><span id="tBar"></span></div><span class="tnum" id="tNum">60</span></div>' +
-      '<div class="speech" id="speech">' + q.speech.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></div>';
 
     if (q.quiz && q.quiz.length) {
       html += '<div class="card"><div class="sec-title">Over sa</div><div id="quiz"></div></div>';
@@ -184,25 +194,17 @@
       (next ? '<a class="next" href="#/q/' + next.id + '"><small>ďalšia →</small>' + esc(next.q) + '</a>' : '<span></span>') + '</div>';
     app.innerHTML = html;
 
-    // osnova
-    var lis = app.querySelectorAll('#outline li');
-    function revealNext() { for (var i = 0; i < lis.length; i++) if (lis[i].classList.contains('hid')) { lis[i].classList.remove('hid'); return; } }
-    lis.forEach(function (li) { li.addEventListener('click', function () { li.classList.remove('hid'); }); });
-    app.querySelector('#revNext').onclick = revealNext;
-    app.querySelector('#revAll').onclick = function () { lis.forEach(function (li) { li.classList.remove('hid'); }); };
-    app.querySelector('#hideAll').onclick = function () { lis.forEach(function (li) { li.classList.add('hid'); }); };
-
     // stopky
     var tBtn = app.querySelector('#tStart'), running = null;
     tBtn.onclick = function () {
-      if (running) { clearInterval(running); running = null; tBtn.textContent = '▶ Precvič nahlas (60 s)'; app.querySelector('#speech').classList.remove('hidden-text'); return; }
-      app.querySelector('#speech').classList.add('hidden-text');
-      var t0 = Date.now(); tBtn.textContent = '■ Stop a ukáž odpoveď';
+      if (running) { clearInterval(running); running = null; tBtn.textContent = '▶ Skry body a hovor (60 s)'; app.querySelector('#pts').classList.remove('hidden-text'); return; }
+      app.querySelector('#pts').classList.add('hidden-text');
+      var t0 = Date.now(); tBtn.textContent = '■ Stop a ukáž body';
       running = setInterval(function () {
         var s = (Date.now() - t0) / 1000, left = Math.max(0, 60 - s);
         app.querySelector('#tBar').style.width = Math.min(100, s / 60 * 100) + '%';
         app.querySelector('#tNum').textContent = Math.ceil(left);
-        if (left <= 0) { clearInterval(running); running = null; tBtn.textContent = '▶ Ešte raz'; app.querySelector('#speech').classList.remove('hidden-text'); }
+        if (left <= 0) { clearInterval(running); running = null; tBtn.textContent = '▶ Ešte raz'; app.querySelector('#pts').classList.remove('hidden-text'); }
       }, 100);
       timers.push(running);
     };
@@ -312,7 +314,7 @@
       var html2 = head + '<div class="card"><div class="exam-q">' + esc(q.q) + '</div><div class="sec-title">Čo si spomenul? Odškrtni.</div><ul class="check-list">';
       q.outline.forEach(function (o, i) { html2 += '<li><label><input type="checkbox" data-i="' + i + '"><span>' + o + '</span></label></li>'; });
       html2 += '</ul><div class="row" style="margin-top:12px"><b id="sc">0 / 10 b.</b><button class="btn primary" id="nx">' + (exam.i + 1 < exam.qs.length ? 'Ďalšia otázka →' : 'Zobraz výsledok') + '</button></div>' +
-        '<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Ukáž vzorovú odpoveď</summary><div class="speech" style="margin-top:10px">' + q.speech.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div></details></div>';
+        '<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">Ukáž odpoveď v bodoch</summary><div style="margin-top:10px">' + ptsHtml(q) + '</div></details></div>';
       app.innerHTML = html2;
       var boxes = app.querySelectorAll('.check-list input');
       function score() { var n = 0; boxes.forEach(function (b) { if (b.checked) n++; }); return Math.round(n / boxes.length * 10); }
@@ -333,7 +335,7 @@
   function viewCards() {
     setNav('karticky'); currentId = null; renderSidebar();
     if (!deck) {
-      app.innerHTML = '<div class="q-head"><h1>Kartičky</h1></div><div class="card"><p>Na prednej strane je otázka. Povedz si odpoveď (aspoň v bodoch), potom kartičku otoč kliknutím alebo medzerníkom a porovnaj s osnovou. „Ešte nie“ ti kartičku o chvíľu vráti.</p>' +
+      app.innerHTML = '<div class="q-head"><h1>Kartičky</h1></div><div class="card"><p>Na prednej strane je otázka. Povedz si odpoveď (aspoň v bodoch), potom kartičku otoč kliknutím alebo medzerníkom a porovnaj s bodmi. „Ešte nie“ ti kartičku o chvíľu vráti.</p>' +
         '<div class="selectrow"><label>Balíček: <select id="cdPool">' + catOptions(true) + '</select></label></div><button class="btn primary" id="cdGo">Začať</button></div>';
       app.querySelector('#cdGo').onclick = function () { deck = { list: shuffle(poolFrom(app.querySelector('#cdPool').value)), done: 0 }; viewCards(); };
       return;
@@ -346,7 +348,7 @@
     var q = deck.list[0];
     app.innerHTML = '<div class="row" style="justify-content:space-between"><span class="badge">Zostáva ' + deck.list.length + '</span><span class="badge catchip" style="background:' + catById[q.cat].color + '">' + esc(catById[q.cat].name) + '</span></div>' +
       '<div class="flash" id="fl"><div class="flash-inner"><div class="flash-face flash-front"><span class="muted small">' + q.n + '.</span><h2>' + esc(q.q) + '</h2><p class="muted small">klikni alebo stlač medzerník pre otočenie</p></div>' +
-      '<div class="flash-face flash-back"><div class="lead" style="font-size:16px;padding:12px 14px">' + q.lead + '</div><ol>' + q.outline.map(function (o) { return '<li>' + o + '</li>'; }).join('') + '</ol>' +
+      '<div class="flash-face flash-back">' + ptsHtml(q, 'compact') +
       '<p class="small" style="margin-top:10px"><a href="#/q/' + q.id + '">Otvoriť celú otázku →</a></p></div></div></div>' +
       '<div class="row" style="justify-content:center"><button class="btn bad" id="cNo">✗ Ešte nie</button><button class="btn" id="cFlip">Otočiť</button><button class="btn ok" id="cYes">✓ Viem</button></div>';
     var fl = app.querySelector('#fl');

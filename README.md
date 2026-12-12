@@ -3,9 +3,8 @@
 Statická interaktívna stránka so 70 otázkami na ústnu skúšku z MSP.
 Bez build kroku, bez závislostí – čisté HTML, CSS a JavaScript.
 
-Ku každej otázke: jadro v jednej vete, prirovnanie, osnova na postupné odkrývanie,
-odpoveď na ~1 minútu so stopkami, interaktívna ukážka (kalkulačky CC, FPA, COCOMO,
-diagramy modelov, triediace hry…), mini-kvíz a doplňujúca otázka.
+Ku každej otázke: stručná odpoveď v odrážkach (so stopkami na 60 s), interaktívna ukážka
+(kalkulačky CC, FPA, COCOMO, diagramy modelov, triediace hry…), mini-kvíz a doplňujúca otázka.
 Režimy: **Skúška nanečisto** (3 náhodné otázky, stopky, bodovanie /10), **Kartičky**, **Kvíz**.
 Pokrok („viem / opakovať / neviem“) sa ukladá v prehliadači (localStorage).
 
@@ -47,10 +46,11 @@ npx vercel --prod
 index.html          kostra stránky
 css/style.css       vzhľad (svetlý/tmavý režim, mobil)
 js/categories.js    kategórie otázok
-js/data-*.js        obsah otázok (po témach)
+js/odpovede.js      stručné odpovede v odrážkach (všetkých 70)
+js/data-*.js        otázky, ukážky, kvízy (po témach)
 js/widgets.js       interaktívne ukážky
 js/app.js           navigácia, režimy, ukladanie pokroku
 ```
 
-Obsah otázky sa upravuje v príslušnom `js/data-*.js` (pole `speech` = odpoveď na 1 minútu,
-`outline` = osnova, `quiz` = kvízové otázky, `follow` = doplňujúca otázka).
+Odpovede sa upravujú v `js/odpovede.js` – jeden reťazec = jeden bod, reťazec začínajúci `- ` je podbod.
+Kvízy a doplňujúce otázky sú v `js/data-*.js` (`quiz`, `follow`).
